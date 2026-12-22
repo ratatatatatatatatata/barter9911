@@ -11,7 +11,7 @@ import { EmptyState } from './ui/EmptyState'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { fetchListings } from '../firebase/firestore'
+import { fetchListings } from '../data/market'
 import type { Condition, ListingType } from '../types'
 
 interface ListingExplorerProps {

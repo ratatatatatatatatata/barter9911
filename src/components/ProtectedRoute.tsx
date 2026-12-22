@@ -4,11 +4,11 @@ import { useAuth } from '../context/AuthContext'
 import { FullPageLoader } from './ui/Loader'
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { firebaseUser, loading } = useAuth()
+  const { account, loading } = useAuth()
   const location = useLocation()
 
   if (loading) return <FullPageLoader />
-  if (!firebaseUser) {
+  if (!account) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
   return <>{children}</>

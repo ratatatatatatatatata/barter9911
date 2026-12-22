@@ -10,7 +10,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { fetchAuctions } from '../firebase/firestore'
+import { fetchAuctions } from '../data/market'
 import { cn } from '../lib/utils'
 
 export function Auction() {

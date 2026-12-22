@@ -1,7 +1,7 @@
 import { Database } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext'
 
-// Shown on data pages when Firebase keys are not yet configured, so the app
+// Shown on data pages when Supabase keys are not yet configured, so the app
 // communicates clearly instead of silently failing.
 export function ConfigNotice() {
   const { t } = useLanguage()

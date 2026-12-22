@@ -1,3 +1,4 @@
+import {AgentPanel} from '../components/AgentPanel'
 import { useState } from 'react'
 import {
   BarChart3,
@@ -29,7 +30,7 @@ import {
   getCategories,
   setListingStatus,
   setUserRole,
-} from '../firebase/firestore'
+} from '../data/market'
 import { classForStatus, cn, formatDate } from '../lib/utils'
 
 export function AdminDashboard() {
@@ -92,10 +93,6 @@ export function AdminDashboard() {
     { icon: Check, label: t('ad_pending'), value: pending.length, color: 'text-rose-600' },
   ]
 
-  async function approve(id: string) {
-    await setListingStatus(id, 'active')
-    listings.reload()
-  }
   async function reject(id: string) {
     await setListingStatus(id, 'rejected')
     listings.reload()
@@ -127,7 +124,7 @@ export function AdminDashboard() {
           <p className="mt-1 text-slate-500">{t('ad_subtitle')}</p>
         </div>
 
-        {/* Stats */}
+        <AgentPanel reload={()=>listings.reload()}/>
         <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           {stats.map((s) => (
             <div
@@ -298,36 +295,6 @@ export function AdminDashboard() {
         </div>
 
         {/* Pending approvals */}
-        {pending.length > 0 && (
-          <div className="mt-8">
-            <h2 className="mb-4 text-lg font-bold text-navy">{t('ad_pending')}</h2>
-            <div className="space-y-3">
-              {pending.map((l) => (
-                <div
-                  key={l.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-100 bg-amber-50/40 p-4"
-                >
-                  <div>
-                    <p className="font-bold text-navy">{l.title}</p>
-                    <p className="text-xs text-slate-500">
-                      {l.ownerName} · {l.type} · {formatDate(l.createdAt)}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => approve(l.id)}>
-                      <Check className="h-4 w-4" /> {t('ad_approve')}
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => reject(l.id)}>
-                      <X className="h-4 w-4" /> {t('ad_reject')}
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* All listings table */}
         <div className="mt-8">
           <h2 className="mb-4 text-lg font-bold text-navy">{t('ad_allListings')}</h2>
           {all.length === 0 ? (
@@ -366,16 +333,7 @@ export function AdminDashboard() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1.5">
-                          {l.status !== 'active' && (
-                            <button
-                              onClick={() => approve(l.id)}
-                              title={t('ad_approve')}
-                              className="rounded-lg bg-emerald-50 p-1.5 text-emerald-600 hover:bg-emerald-100"
-                            >
-                              <Check className="h-4 w-4" />
-                            </button>
-                          )}
-                          {l.status !== 'rejected' && (
+                          {l.status === 'active' && (
                             <button
                               onClick={() => reject(l.id)}
                               title={t('ad_reject')}

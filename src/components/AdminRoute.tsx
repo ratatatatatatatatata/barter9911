@@ -7,11 +7,11 @@ import { FullPageLoader } from './ui/Loader'
 import { EmptyState } from './ui/EmptyState'
 
 export function AdminRoute({ children }: { children: ReactNode }) {
-  const { firebaseUser, isAdmin, loading } = useAuth()
+  const { account, isAdmin, loading } = useAuth()
   const { t } = useLanguage()
 
   if (loading) return <FullPageLoader />
-  if (!firebaseUser) return <Navigate to="/login" replace />
+  if (!account) return <Navigate to="/login" replace />
   if (!isAdmin) {
     return (
       <div className="container-app py-20">

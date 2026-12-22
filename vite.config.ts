@@ -16,12 +16,7 @@ export default defineConfig({
         // Split heavy vendors into their own chunks for faster first paint.
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
-          firebase: [
-            'firebase/app',
-            'firebase/auth',
-            'firebase/firestore',
-            'firebase/storage',
-          ],
+          supabase: ['@supabase/supabase-js'],
           motion: ['framer-motion'],
         },
       },

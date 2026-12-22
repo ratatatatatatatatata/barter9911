@@ -1,3 +1,4 @@
+import {AgentPanel} from '../components/AgentPanel'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -28,7 +29,7 @@ import {
   setListingStatus,
   setOfferStatus,
   updateUserProfile,
-} from '../firebase/firestore'
+} from '../data/market'
 import { categoryLabel } from '../lib/constants'
 import {
   classForStatus,
@@ -42,8 +43,8 @@ type Tab = 'listings' | 'offers' | 'bids' | 'profile'
 
 export function Dashboard() {
   const { t, lang } = useLanguage()
-  const { configured, firebaseUser, profile, refreshProfile } = useAuth()
-  const uid = firebaseUser?.uid
+  const { configured, account, profile, refreshProfile } = useAuth()
+  const uid = account?.uid
   const [tab, setTab] = useState<Tab>('listings')
 
   const listings = useAsyncData(
@@ -145,7 +146,7 @@ export function Dashboard() {
           </Link>
         </div>
 
-        {/* Stat cards */}
+        <AgentPanel/>
         <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {stats.map((s) => (
             <div

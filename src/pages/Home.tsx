@@ -27,7 +27,7 @@ import { buttonStyles } from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { fetchAuctions, fetchListings } from '../firebase/firestore'
+import { fetchAuctions, fetchListings } from '../data/market'
 import { CATEGORIES } from '../lib/constants'
 import { formatNumber, placeholderImage } from '../lib/utils'
 

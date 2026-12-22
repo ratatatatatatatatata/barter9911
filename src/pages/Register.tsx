@@ -11,12 +11,12 @@ import {
   loginWithFacebook,
   loginWithGoogle,
   registerWithEmail,
-} from '../firebase/auth'
+} from '../data/auth'
 import { isValidEmail, isValidPhone } from '../lib/utils'
 
 export function Register() {
   const { t } = useLanguage()
-  const { firebaseUser, configured } = useAuth()
+  const { account, configured } = useAuth()
   const navigate = useNavigate()
 
   const [name, setName] = useState('')
@@ -31,8 +31,8 @@ export function Register() {
   const [social, setSocial] = useState<'' | 'google' | 'facebook'>('')
 
   useEffect(() => {
-    if (firebaseUser) navigate('/dashboard', { replace: true })
-  }, [firebaseUser, navigate])
+    if (account) navigate('/dashboard', { replace: true })
+  }, [account, navigate])
 
   async function handleRegister(e: FormEvent) {
     e.preventDefault()
@@ -47,13 +47,14 @@ export function Register() {
     setLoading(true)
     setError('')
     try {
-      await registerWithEmail({
+      const signedIn=await registerWithEmail({
         name: name.trim(),
         email,
         password,
         phone: phone.trim(),
         facebookUrl: facebookUrl.trim() || undefined,
       })
+      if(!signedIn)return setError('Имэйлээ шалгаж бүртгэлээ баталгаажуулна уу.')
       navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(authErrorMessage(err))
@@ -72,7 +73,6 @@ export function Register() {
     try {
       if (kind === 'google') await loginWithGoogle()
       else await loginWithFacebook()
-      navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(authErrorMessage(err))
     } finally {
