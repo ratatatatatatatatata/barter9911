@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import type { Lang } from '../i18n/LanguageContext'
 import type { TranslationKey } from '../i18n/translations'
-import { logout } from '../firebase/auth'
+import { logout } from '../data/auth'
 import { buttonStyles } from './ui/Button'
 import { cn } from '../lib/utils'
 
@@ -158,7 +158,7 @@ function ProfileMenu() {
 
 export function Navbar() {
   const { t } = useLanguage()
-  const { firebaseUser, isAdmin, profile } = useAuth()
+  const { account, isAdmin, profile } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
 
@@ -197,7 +197,7 @@ export function Navbar() {
         {/* Desktop right side */}
         <div className="hidden items-center gap-2 lg:flex">
           <LanguageToggle />
-          {firebaseUser ? (
+          {account ? (
             <ProfileMenu />
           ) : (
             <>
@@ -282,7 +282,7 @@ export function Navbar() {
               </div>
 
               <div className="border-t border-slate-100 px-4 py-4">
-                {firebaseUser ? (
+                {account ? (
                   <div className="space-y-2">
                     {profile && (
                       <div className="mb-2 flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5">

@@ -28,7 +28,7 @@ import {
   getListing,
   getUserProfile,
   placeBid,
-} from '../firebase/firestore'
+} from '../data/market'
 import { categoryLabel, locationLabel } from '../lib/constants'
 import { cn, formatDate, formatMNT, placeholderImage } from '../lib/utils'
 
@@ -37,7 +37,7 @@ const BID_STEP = 10000
 export function AuctionDetail() {
   const { id } = useParams<{ id: string }>()
   const { t, lang } = useLanguage()
-  const { configured, firebaseUser, profile } = useAuth()
+  const { configured, account, profile } = useAuth()
   const navigate = useNavigate()
 
   const auctionState = useAsyncData(
@@ -105,11 +105,11 @@ export function AuctionDetail() {
     listing?.imageUrls?.[0] ||
     placeholderImage(auction.id || 'auction')
   const isOwner =
-    !!firebaseUser && !!listing && firebaseUser.uid === listing.userId
+    !!account && !!listing && account.uid === listing.userId
 
   async function handleBid() {
     if (!auction) return
-    if (!firebaseUser) {
+    if (!account) {
       navigate('/login', { state: { from: `/auction/${auction.id}` } })
       return
     }
@@ -128,8 +128,8 @@ export function AuctionDetail() {
     try {
       const res = await placeBid(
         auction.id,
-        firebaseUser.uid,
-        profile?.name ?? firebaseUser.displayName ?? 'Member',
+        account.uid,
+        profile?.name ?? account.displayName ?? 'Member',
         value
       )
       setSuccess(res.closed ? t('a_reachedMax') : t('a_placed'))
@@ -262,7 +262,7 @@ export function AuctionDetail() {
                     {success}
                   </p>
                 )}
-                {!firebaseUser && (
+                {!account && (
                   <p className="mt-2 text-xs text-slate-500">
                     {t('c_signInToContinue')}
                   </p>

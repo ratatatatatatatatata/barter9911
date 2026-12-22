@@ -44,9 +44,9 @@ export const en = {
   c_seeAll: 'See all',
   c_signInRequired: 'Sign in required',
   c_signInToContinue: 'Please sign in to continue.',
-  c_configNeeded: 'Connect Firebase to load live data',
+  c_configNeeded: 'Connect Supabase to load live data',
   c_configNeededDesc:
-    'Add your Firebase keys to a .env file (see README) to enable accounts, listings and live data.',
+    'Add your Supabase keys to a .env file (see README) to enable accounts, listings and live data.',
 
   // Home
   h_heroBadge: '🇲🇳 Mongolia’s trusted exchange platform',
@@ -307,9 +307,9 @@ export const mn: Record<TranslationKey, string> = {
   c_seeAll: 'Бүгдийг үзэх',
   c_signInRequired: 'Нэвтрэх шаардлагатай',
   c_signInToContinue: 'Үргэлжлүүлэхийн тулд нэвтэрнэ үү.',
-  c_configNeeded: 'Шууд өгөгдөл татахын тулд Firebase холбоно уу',
+  c_configNeeded: 'Шууд өгөгдөл татахын тулд Supabase холбоно уу',
   c_configNeededDesc:
-    'Бүртгэл, зар, шууд өгөгдөл идэвхжүүлэхийн тулд .env файлд Firebase түлхүүрээ нэмнэ үү (README-г үзнэ үү).',
+    'Бүртгэл, зар, шууд өгөгдөл идэвхжүүлэхийн тулд .env файлд Supabase түлхүүрээ нэмнэ үү (README-г үзнэ үү).',
 
   h_heroBadge: '🇲🇳 Монголын итгэлтэй солилцооны платформ',
   h_heroTitle1: 'Соль, дуудлагад ор, худалдаж ав —',

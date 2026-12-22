@@ -22,7 +22,7 @@ import { FullPageLoader } from '../components/ui/Loader'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { createBarterOffer, getListing, getUserProfile } from '../firebase/firestore'
+import { createBarterOffer, getListing, getUserProfile } from '../data/market'
 import { categoryLabel, conditionLabel, locationLabel } from '../lib/constants'
 import {
   classForStatus,
@@ -35,7 +35,7 @@ import {
 export function ListingDetail() {
   const { id } = useParams<{ id: string }>()
   const { t, lang } = useLanguage()
-  const { configured, firebaseUser, profile } = useAuth()
+  const { configured, account, profile } = useAuth()
   const navigate = useNavigate()
 
   const listingState = useAsyncData(
@@ -87,15 +87,15 @@ export function ListingDetail() {
       ? listing.imageUrls
       : [placeholderImage(listing.id)]
 
-  const isOwner = !!firebaseUser && firebaseUser.uid === listing.userId
+  const isOwner = !!account && account.uid === listing.userId
 
   async function submitOffer() {
     if (!listing) return
-    if (!firebaseUser) {
+    if (!account) {
       navigate('/login', { state: { from: `/item/${listing.id}` } })
       return
     }
-    if (firebaseUser.uid === listing.userId) {
+    if (account.uid === listing.userId) {
       setError(t('c_ownListing'))
       return
     }
@@ -109,8 +109,8 @@ export function ListingDetail() {
       await createBarterOffer({
         listingId: listing.id,
         listingTitle: listing.title,
-        fromUserId: firebaseUser.uid,
-        fromUserName: profile?.name ?? firebaseUser.displayName ?? 'Member',
+        fromUserId: account.uid,
+        fromUserName: profile?.name ?? account.displayName ?? 'Member',
         fromUserPhone: profile?.phone ?? '',
         toUserId: listing.userId,
         message: message.trim(),
@@ -359,7 +359,7 @@ export function ListingDetail() {
               onChange={(e) => setMessage(e.target.value)}
             />
             {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
-            {!firebaseUser && (
+            {!account && (
               <p className="text-xs text-slate-500">{t('c_signInToContinue')}</p>
             )}
           </div>

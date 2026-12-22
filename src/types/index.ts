@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // Shared domain types. Timestamps are stored as epoch milliseconds (number)
-// in the app layer; Firestore Timestamp values are converted on read.
+// in the app layer; Postgres Timestamp values are converted on read.
 // ---------------------------------------------------------------------------
 
 export type Role = 'user' | 'admin'

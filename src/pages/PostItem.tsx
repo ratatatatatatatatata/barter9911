@@ -15,8 +15,8 @@ import {
   CONDITIONS,
   LOCATIONS,
 } from '../lib/constants'
-import { cn, durationToMs } from '../lib/utils'
-import { createAuction, createListing } from '../firebase/firestore'
+import { cn } from '../lib/utils'
+import { createListing } from '../data/market'
 import { compressImages } from '../lib/image'
 import type { Condition, ListingType } from '../types'
 
@@ -52,7 +52,7 @@ const TYPE_CARDS: {
 
 export function PostItem() {
   const { t, lang } = useLanguage()
-  const { configured, firebaseUser, profile } = useAuth()
+  const { configured, account, profile } = useAuth()
   const navigate = useNavigate()
   const { type: typeParam } = useParams<{ type?: string }>()
   const lockedType: ListingType | null =
@@ -77,6 +77,7 @@ export function PostItem() {
 
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [requestId, newId] = useState(() => crypto.randomUUID())
   const [doneId, setDoneId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -101,7 +102,13 @@ export function PostItem() {
   }))
 
   function validate(): string | null {
-    if (!title.trim() || !description.trim() || !category || !location || !condition)
+    if (
+      !title.trim() ||
+      !description.trim() ||
+      !category ||
+      !location ||
+      !condition
+    )
       return t('au_fillAll')
     if (type === 'barter' && !wanted.trim()) return t('au_fillAll')
     if (type === 'sale' && (!fixedPrice || Number(fixedPrice) <= 0))
@@ -116,7 +123,7 @@ export function PostItem() {
   }
 
   async function handleSubmit() {
-    if (!firebaseUser) {
+    if (!account) {
       navigate('/login', { state: { from: '/post' } })
       return
     }
@@ -133,9 +140,10 @@ export function PostItem() {
         imageUrls = await compressImages(images)
       }
 
-      const listingId = await createListing({
-        userId: firebaseUser.uid,
-        ownerName: profile?.name ?? firebaseUser.displayName ?? 'Member',
+      const result = await createListing({
+        id: requestId,
+        userId: account.uid,
+        ownerName: profile?.name ?? account.displayName ?? 'Member',
         type,
         title: title.trim(),
         description: description.trim(),
@@ -145,24 +153,17 @@ export function PostItem() {
         imageUrls,
         wantedExchange: type === 'barter' ? wanted.trim() : undefined,
         fixedPrice: type === 'sale' ? Number(fixedPrice) : undefined,
+        auction:
+          type === 'auction'
+            ? {
+                startingPrice: Number(startingPrice),
+                maxPrice: unlimited || !maxPrice ? null : Number(maxPrice),
+                hasUnlimitedMaxPrice: unlimited || !maxPrice,
+                duration,
+              }
+            : null,
       })
-
-      if (type === 'auction') {
-        await createAuction({
-          listingId,
-          title: title.trim(),
-          image: imageUrls[0] ?? '',
-          category,
-          location,
-          startingPrice: Number(startingPrice),
-          maxPrice: unlimited ? null : maxPrice ? Number(maxPrice) : null,
-          hasUnlimitedMaxPrice: unlimited,
-          duration,
-          endTime: Date.now() + durationToMs(duration),
-        })
-      }
-
-      setDoneId(listingId)
+      setDoneId(result.message)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Error')
     } finally {
@@ -185,6 +186,7 @@ export function PostItem() {
     setUnlimited(false)
     setDuration('7d')
     setAgree(false)
+    newId(crypto.randomUUID())
     setDoneId(null)
     setError('')
   }
@@ -206,7 +208,7 @@ export function PostItem() {
           <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-9 w-9" />
           </div>
-          <h1 className="text-2xl font-extrabold text-navy">{t('p_success')}</h1>
+          <h1 className="text-2xl font-extrabold text-navy">{doneId}</h1>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link to="/dashboard" className={buttonStyles('primary', 'lg')}>
               {t('nav_dashboard')}
@@ -232,42 +234,54 @@ export function PostItem() {
 
         {lockedType ? (
           <div className="mb-8 inline-flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-700">
-            {t(lockedType === 'barter' ? 'p_typeBarter' : lockedType === 'auction' ? 'p_typeAuction' : 'p_typeSale')}
+            {t(
+              lockedType === 'barter'
+                ? 'p_typeBarter'
+                : lockedType === 'auction'
+                  ? 'p_typeAuction'
+                  : 'p_typeSale',
+            )}
           </div>
         ) : (
           <>
-        {/* Type selector */}
-        <p className="mb-3 text-sm font-semibold text-navy">{t('p_chooseType')}</p>
-        <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {TYPE_CARDS.map((card) => {
-            const selected = type === card.id
-            return (
-              <button
-                key={card.id}
-                onClick={() => setType(card.id)}
-                className={cn(
-                  'flex flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-all',
-                  selected
-                    ? 'border-primary-500 bg-primary-50/60 shadow-sm'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
-                )}
-              >
-                <span
-                  className={cn(
-                    'flex h-10 w-10 items-center justify-center rounded-xl',
-                    selected
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-slate-100 text-slate-500'
-                  )}
-                >
-                  <card.icon className="h-5 w-5" />
-                </span>
-                <span className="font-bold text-navy">{t(card.titleKey)}</span>
-                <span className="text-xs text-slate-500">{t(card.descKey)}</span>
-              </button>
-            )
-          })}
-        </div>
+            {/* Type selector */}
+            <p className="mb-3 text-sm font-semibold text-navy">
+              {t('p_chooseType')}
+            </p>
+            <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {TYPE_CARDS.map((card) => {
+                const selected = type === card.id
+                return (
+                  <button
+                    key={card.id}
+                    onClick={() => setType(card.id)}
+                    className={cn(
+                      'flex flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-all',
+                      selected
+                        ? 'border-primary-500 bg-primary-50/60 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-slate-300',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'flex h-10 w-10 items-center justify-center rounded-xl',
+                        selected
+                          ? 'bg-primary-600 text-white'
+                          : 'bg-slate-100 text-slate-500',
+                      )}
+                    >
+                      <card.icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-bold text-navy">
+                      {t(card.titleKey)}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {t(card.descKey)}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
           </>
         )}
 
@@ -375,6 +389,11 @@ export function PostItem() {
             </div>
           )}
 
+          <p className="rounded-xl bg-blue-50 p-4 text-sm text-slate-700">
+            {lang === 'mn'
+              ? 'Зарын бичвэр болон зургийг OpenAI ашиглан шалгана. Хувийн бичиг баримт, нууц мэдээлэл оруулахгүй байна уу. Эргэлзээтэй зарыг админ шалгана.'
+              : 'OpenAI reviews listing text and photos. Keep private information out of your post. Flagged posts go to an administrator.'}
+          </p>
           <label className="flex items-start gap-2.5 text-sm text-slate-600">
             <input
               type="checkbox"

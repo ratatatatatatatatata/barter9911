@@ -11,12 +11,12 @@ import {
   loginWithEmail,
   loginWithFacebook,
   loginWithGoogle,
-} from '../firebase/auth'
+} from '../data/auth'
 import { isValidEmail } from '../lib/utils'
 
 export function Login() {
   const { t } = useLanguage()
-  const { firebaseUser, configured } = useAuth()
+  const { account, configured } = useAuth()
   const navigate = useNavigate()
   const location = useLocation() as { state?: { from?: string } }
   const from = location.state?.from ?? '/dashboard'
@@ -28,8 +28,8 @@ export function Login() {
   const [social, setSocial] = useState<'' | 'google' | 'facebook'>('')
 
   useEffect(() => {
-    if (firebaseUser) navigate(from, { replace: true })
-  }, [firebaseUser, from, navigate])
+    if (account) navigate(from, { replace: true })
+  }, [account, from, navigate])
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault()
@@ -53,7 +53,6 @@ export function Login() {
     try {
       if (kind === 'google') await loginWithGoogle()
       else await loginWithFacebook()
-      navigate(from, { replace: true })
     } catch (err) {
       setError(authErrorMessage(err))
     } finally {

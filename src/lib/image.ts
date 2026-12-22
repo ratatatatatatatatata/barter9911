@@ -1,6 +1,6 @@
 // Client-side image compression. Resizes and JPEG-encodes images into small
 // base64 data URLs so a listing can carry its photos directly inside its
-// Firestore document — no Firebase Storage and no CORS configuration required.
+// Postgres document — no Supabase Storage and no CORS configuration required.
 
 function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -26,7 +26,7 @@ function fitWithin(w: number, h: number, maxDim: number): { w: number; h: number
 
 /**
  * Compress one image to a JPEG data URL whose stored size stays under
- * `maxStringBytes` (keeps Firestore documents well below the 1 MB limit).
+ * `maxStringBytes` (keeps Postgres documents well below the 1 MB limit).
  */
 export async function compressImageToDataUrl(
   file: File,
@@ -71,6 +71,6 @@ export async function compressImageToDataUrl(
 }
 
 export async function compressImages(files: File[]): Promise<string[]> {
-  const results = await Promise.all(files.map((f) => compressImageToDataUrl(f)))
+  const results = await Promise.all(files.map((f) => compressImageToDataUrl(f,1000,Math.min(110*1024,Math.floor(860000/files.length)))))
   return results.filter(Boolean)
 }
